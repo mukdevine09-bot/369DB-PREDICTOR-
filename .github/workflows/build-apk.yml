@@ -1,11 +1,11 @@
 
-
 name: Build Devine Predictor APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
@@ -17,9 +17,10 @@ jobs:
 
       - name: Extract Android project
         run: |
-          ZIP=$(find . -maxdepth 1 -type f -iname '*.zip' -print -quit)
-          if [ -z "$ZIP" ]; then
-            echo "Android ZIP file not found"
+          ZIP="369DB BACCARAT PREMIUM PREDICTOR.zip"
+          if [ ! -f "$ZIP" ]; then
+            echo "ZIP not found"
+            ls -la
             exit 1
           fi
           mkdir extracted
@@ -33,7 +34,8 @@ jobs:
             -print -quit)
 
           if [ -z "$SETTINGS" ]; then
-            echo "No Gradle settings file found in ZIP"
+            echo "Gradle settings not found"
+            find extracted -maxdepth 5 -type f
             exit 1
           fi
 
@@ -53,7 +55,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        id: build_apk
+        id: build
         run: |
           DIR="${{ steps.project.outputs.dir }}"
 
@@ -79,4 +81,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DEVINE-PREDICTOR-APK
-          path: ${{ steps.build_apk.outputs.apk }}
+          path: ${{ steps.build.outputs.apk }}
+          
