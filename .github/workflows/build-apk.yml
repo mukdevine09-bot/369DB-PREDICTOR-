@@ -17,7 +17,7 @@ jobs:
 
       - name: Extract Android project
         run: |
-          ZIP="369DB BACCARAT PREMIUM PREDICTOR.zip"
+          ZIP="3691DB BACCARAT PREMIUM PREDICTOR.zip"
           if [ ! -f "$ZIP" ]; then
             echo "ZIP not found"
             ls -la
