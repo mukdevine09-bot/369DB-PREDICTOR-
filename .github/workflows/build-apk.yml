@@ -1,3 +1,4 @@
+
 name: Build Devine Predictor APK
 
 on:
@@ -8,28 +9,43 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Extract Android project
         run: |
-          mkdir extracted
-          unzip *.zip -d extracted
-          cp -R extracted/. .
+          ZIP=$(find . -maxdepth 1 -type f -iname '*.zip' -print -quit)
+          test -n "$ZIP"
+          mkdir -p extracted
+          unzip -q "$ZIP" -d extracted
 
-      - uses: actions/setup-java@v4
+          SETTINGS=$(find extracted -type f -name settings.gradle -print -quit)
+          test -n "$SETTINGS"
+          PROJECT_ROOT="${SETTINGS%/*}"
+
+          cp -a "$PROJECT_ROOT/app" .
+          cp -a "$PROJECT_ROOT/build.gradle" .
+          cp -a "$PROJECT_ROOT/gradle.properties" .
+          cp -a "$PROJECT_ROOT/settings.gradle" .
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Build APK
         run: gradle assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: DEVINE-REVERSE-APK
           path: app/build/outputs/apk/debug/app-debug.apk
